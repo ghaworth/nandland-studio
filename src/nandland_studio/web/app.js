@@ -5369,11 +5369,24 @@ async function checkUpdates(force = false) {
   }
 }
 
+// The chromeless app window has no download bar, so say where the file went.
+function openUpdateDownload(info) {
+  const targetUrl = info.asset_url || info.release_url;
+  if (!targetUrl) return;
+  window.open(targetUrl, "_blank", "noopener,noreferrer");
+  const assetName = info.asset_name || latestUpdateInfo?.asset_name || "the installer";
+  const message = info.asset_url
+    ? `Saving ${assetName} to your Downloads folder…`
+    : "Opened the release page in your browser.";
+  showToast(message);
+  const statusEl = document.getElementById("about-update-status");
+  if (statusEl) statusEl.textContent = message;
+}
+
 async function applyUpdate() {
   if (!latestUpdateInfo || !latestUpdateInfo.update_available) return;
   if (!latestUpdateInfo.can_auto_install) {
-    const targetUrl = latestUpdateInfo.asset_url || latestUpdateInfo.release_url;
-    if (targetUrl) window.open(targetUrl, "_blank", "noopener,noreferrer");
+    openUpdateDownload(latestUpdateInfo);
     return;
   }
   const applyBtn = document.getElementById("btn-apply-update");
@@ -5395,7 +5408,7 @@ async function applyUpdate() {
         } catch (_) {}
       }, 350);
     } else if (res.asset_url || res.release_url) {
-      window.open(res.asset_url || res.release_url, "_blank", "noopener,noreferrer");
+      openUpdateDownload(res);
       if (applyBtn) {
         applyBtn.disabled = false;
         applyBtn.textContent = `Download v${latestUpdateInfo.latest_version} ↗`;
