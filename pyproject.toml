@@ -1,6 +1,6 @@
 [project]
 name = "nandland-studio"
-version = "0.3.1"
+version = "0.3.2"
 description = "Nandland Studio — local beginner-friendly browser IDE for Lattice iCE40 FPGAs"
 readme = "README.md"
 requires-python = ">=3.11"
