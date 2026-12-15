@@ -43,6 +43,10 @@ def find_uart_port() -> str | None:
             continue
         if serial.endswith("B") or description.endswith(" B") or description.endswith("B"):
             return port.device
+        # Linux gives both channels the same name when the FTDI has no serial number (Go Board).
+        # The USB interface number still tells them apart: ":1.0" is Channel A, ":1.1" is Channel B.
+        if (port.location or "").endswith(":1.1"):
+            return port.device
 
     for port in ports:
         if (port.vid, port.pid) in SINGLE_UART_VID_PIDS:

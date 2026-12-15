@@ -11,6 +11,13 @@ from nandland_studio.flasher.spi_flash import FlashError
 CHANNEL_A_URL = "ftdi://ftdi:2232h/1"
 
 
+def _flush_usb_cache() -> None:
+    """Forget pyftdi's cached USB scan so boards plugged in or moved since the last scan are found."""
+    from pyftdi.usbtools import UsbTools
+
+    UsbTools.flush_cache()
+
+
 class PyFtdiTransport:
     def __init__(self, ftdi) -> None:
         self.ftdi = ftdi
@@ -24,6 +31,7 @@ class PyFtdiTransport:
                 "pyftdi is not installed. On Linux/macOS, install libusb and the Python dependencies, "
                 "or provide libftd2xx."
             ) from exc
+        _flush_usb_cache()
         ftdi = Ftdi()
         try:
             ftdi.open_from_url(CHANNEL_A_URL)
@@ -100,6 +108,7 @@ def pyftdi_channel_a_present() -> bool:
     except ImportError:
         return False
     try:
+        _flush_usb_cache()
         return bool(Ftdi.list_devices(CHANNEL_A_URL))
     except Exception:
         return False
