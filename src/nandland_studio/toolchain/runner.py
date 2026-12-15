@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from nandland_studio.boards import DEFAULT_BOARD_ID, get_board
-from nandland_studio.toolchain.floorplan import parse_asc_floorplan
+from nandland_studio.toolchain.floorplan import load_build_floorplan
 from nandland_studio.toolchain.schematic import parse_rtl_schematic
 from nandland_studio.toolchain.parser import (
     build_vhdl_source_map,
@@ -721,11 +721,10 @@ async def build_project(
         await _stage(on_stage, "pack", "done")
 
     floorplan_data = None
-    if asc_path.exists():
-        try:
-            floorplan_data = parse_asc_floorplan(asc_path.read_text(encoding="utf-8", errors="replace"), timing_report_text)
-        except Exception:
-            floorplan_data = None
+    try:
+        floorplan_data = load_build_floorplan(workdir, family=family, timing_report=timing_report_text)
+    except Exception:
+        floorplan_data = None
 
     schematic_data = None
     if rtl_json_path.exists():

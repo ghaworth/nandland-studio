@@ -715,8 +715,8 @@ function applyBoardProfile(profile) {
   document.getElementById("hw-tab-package").textContent = `Package (${(profile.package || "QFP").toUpperCase()})`;
 
   const isGoBoard = profile.board_svg === "goboard";
-  document.getElementById("board-svg").hidden = !isGoBoard;
-  document.getElementById("generic-board-svg").hidden = isGoBoard;
+  document.getElementById("board-svg").toggleAttribute("hidden", !isGoBoard);
+  document.getElementById("generic-board-svg").toggleAttribute("hidden", isGoBoard);
 
   renderStats(lastStats, lastTiming);
 }
@@ -1477,18 +1477,19 @@ function drawFloorplan() {
   if (!floorplanData || !(floorplanData.tiles || []).length) {
     ctx.fillStyle = muted;
     ctx.font = "12px monospace";
-    ctx.fillText("Click Synthesize to see where your logic lands on the FPGA.", 14, height / 2);
+    ctx.fillText("Click Build to see where your logic lands on the FPGA.", 14, height / 2);
     return;
   }
 
   const cols = floorplanData.cols || 14;
   const rows = floorplanData.rows || 18;
   const pad = 12;
-  const cell = Math.floor(Math.min((width - pad * 2) / cols, (height - pad * 2) / rows));
+  const cell = Math.max(1.5, Math.min((width - pad * 2) / cols, (height - pad * 2) / rows));
   const gridW = cell * cols;
   const gridH = cell * rows;
-  const ox = Math.floor((width - gridW) / 2);
-  const oy = Math.floor((height - gridH) / 2);
+  const ox = (width - gridW) / 2;
+  const oy = (height - gridH) / 2;
+  const gap = cell >= 5 ? 1 : 0.25;
 
   const critSet = new Set((floorplanData.critical_path || []).map(([x, y]) => `${x},${y}`));
 
@@ -1496,8 +1497,8 @@ function drawFloorplan() {
     const px = ox + tile.x * cell;
     // Flip Y so row 0 is at bottom like standard IceStorm floorplans
     const py = oy + (rows - 1 - tile.y) * cell;
-    const w = Math.max(2, cell - 2);
-    const h = Math.max(2, cell - 2);
+    const w = Math.max(1, cell - gap * 2);
+    const h = Math.max(1, cell - gap * 2);
 
     let fill = "rgba(120, 134, 165, 0.10)";
     if (tile.kind === "io") {
@@ -1514,17 +1515,17 @@ function drawFloorplan() {
     }
 
     ctx.fillStyle = fill;
-    ctx.fillRect(px + 1, py + 1, w, h);
+    ctx.fillRect(px + gap, py + gap, w, h);
 
     if (critSet.has(`${tile.x},${tile.y}`)) {
       ctx.strokeStyle = red;
       ctx.lineWidth = 1.6;
-      ctx.strokeRect(px + 1.5, py + 1.5, w - 1, h - 1);
-    } else {
+      ctx.strokeRect(px + gap + 0.5, py + gap + 0.5, Math.max(1, w - 1), Math.max(1, h - 1));
+    } else if (cell >= 4) {
       ctx.strokeStyle = line;
       ctx.globalAlpha = 0.35;
       ctx.lineWidth = 0.8;
-      ctx.strokeRect(px + 1, py + 1, w, h);
+      ctx.strokeRect(px + gap, py + gap, w, h);
       ctx.globalAlpha = 1;
     }
 
@@ -1560,7 +1561,7 @@ function drawFloorplan() {
 
 function schematicDefaultCaption() {
   if (!schematicData || !(schematicData.nodes || []).length) {
-    return "Click Synthesize to turn your code into a block diagram · Pinch to zoom";
+    return "Click Build to turn your code into a block diagram · Pinch to zoom";
   }
   const s = schematicData.summary || {};
   const parts = [];
@@ -1595,7 +1596,7 @@ function renderSchematicSvg() {
     svg.setAttribute("viewBox", "0 0 740 240");
     svg.innerHTML = `
       <rect width="740" height="240" fill="${bg}"/>
-      <text x="370" y="116" text-anchor="middle" fill="${muted}" font-size="13" font-family="Segoe UI, sans-serif">Click Synthesize to see your design as a block diagram.</text>
+      <text x="370" y="116" text-anchor="middle" fill="${muted}" font-size="13" font-family="Segoe UI, sans-serif">Click Build to see your design as a block diagram.</text>
       <text x="370" y="138" text-anchor="middle" fill="${muted}" opacity="0.65" font-size="11" font-family="monospace">Shows inputs, flip-flops, adders, muxes, gates, and outputs.</text>
     `;
     if (info) info.textContent = schematicDefaultCaption();
@@ -2829,7 +2830,7 @@ async function loadTemplateById(id) {
   setActive(body.name);
   await refreshPinout();
   const hint = body.has_build && body.has_sim
-    ? " — click Synthesize or Simulate"
+    ? " — click Build or Simulate"
     : body.has_sim
       ? " — click Simulate"
       : "";
@@ -3655,7 +3656,7 @@ async function build(andFlash) {
   setUtilizationOpen(true, true);
   updateUtilSummary(null, null, true);
   setBusy(true, true);
-  appendLog(andFlash ? "Build and flash" : "Synthesize and check timing");
+  appendLog(andFlash ? "Build and program" : "Build and check timing");
 
   try {
     const body = await apiPost("/api/build", {
@@ -4839,7 +4840,7 @@ document.addEventListener("contextmenu", (event) => {
       { sep: true },
       { label: "Find & Replace…", run: () => openFindBar(false) },
       { label: "Save file", disabled: !active, run: () => saveActive() },
-      { label: "Synthesize", disabled: busy || !active, run: () => build(false) },
+      { label: "Build", disabled: busy || !active, run: () => build(false) },
     );
     showMenu(event.clientX, event.clientY, items);
     return;

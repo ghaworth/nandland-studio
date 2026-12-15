@@ -10,7 +10,11 @@ from fastapi.testclient import TestClient
 
 from nandland_studio.boards import DEFAULT_BOARD_ID, get_board, list_boards
 from nandland_studio.server import app
-from nandland_studio.toolchain.floorplan import parse_asc_floorplan
+from nandland_studio.toolchain.floorplan import (
+    parse_asc_floorplan,
+    parse_ecp5_config_floorplan,
+    parse_nextpnr_json_floorplan,
+)
 from nandland_studio.toolchain.pcf_filter import PllNotSupported, guard_pll
 from nandland_studio.toolchain.schematic import parse_rtl_schematic
 
@@ -427,3 +431,52 @@ Info: Max frequency for clock 'i_Clk': 88.40 MHz (PASS at 27.00 MHz)
     assert s_gowin["bram_used"] == 1
     assert s_gowin["io_used"] == 7
     assert s_gowin["fmax_mhz"] == 88.4
+
+
+def test_ecp5_and_gowin_floorplan_parsers():
+    ecp5_cfg = """
+.device LFE5U-25F
+
+.tile CIB_R1C49:CIB
+arc: H00L0000 V02N0001
+
+.tile MIB_R0C49:PIOT0
+enum: PIOA.BASE_TYPE OUTPUT_LVCMOS33
+
+.tile R2C49:PLC2
+arc: A0 W1_H02E0701
+word: SLICEA.K0.INIT 0000000000001010
+word: SLICEA.K1.INIT 1111111111111111
+word: SLICEB.K0.INIT 0110011001101010
+"""
+    fp = parse_ecp5_config_floorplan(ecp5_cfg)
+    assert fp is not None
+    assert fp["cols"] == 73
+    assert fp["rows"] == 51
+    assert fp["summary"]["logic_tiles_used"] == 1
+    assert fp["summary"]["total_lcs"] == 3
+    by_xy = {(t["x"], t["y"]): t for t in fp["tiles"]}
+    # R2C49 flipped to y = 51 - 1 - 2 = 48
+    assert by_xy[(49, 48)]["kind"] == "logic"
+    assert by_xy[(49, 48)]["lcs"] == 3
+    # R0C49 (top IO) flipped to y = 50
+    assert by_xy[(49, 50)]["kind"] == "io"
+    assert by_xy[(49, 50)]["active"] is True
+    # R1C49 routing tile
+    assert by_xy[(49, 49)]["routed"] is True
+
+    gowin_json = json.dumps({
+        "modules": {
+            "top": {
+                "cells": {
+                    "u_lut": {"attributes": {"NEXTPNR_BEL": "X12Y10/LUT4_0"}},
+                    "u_dff": {"attributes": {"NEXTPNR_BEL": "X12Y10/DFF_0"}},
+                    "u_io": {"attributes": {"NEXTPNR_BEL": "X0Y5/IOBA"}},
+                }
+            }
+        }
+    })
+    gfp = parse_nextpnr_json_floorplan(gowin_json)
+    assert gfp is not None
+    assert gfp["summary"]["logic_tiles_used"] == 1
+    assert gfp["summary"]["total_lcs"] == 2

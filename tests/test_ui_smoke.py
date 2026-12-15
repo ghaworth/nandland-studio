@@ -119,11 +119,19 @@ def test_ui_boot_boards_tutorials_and_settings(live_server_url: str, monkeypatch
             page.click("#template-modal-close")
             page.wait_for_selector("#template-modal-backdrop[hidden]", state="attached")
 
-            # 3. Switch to iCESugar-Pro -> Tutorials shows Blinky unlocked and Go Board tutorials locked
+            # 3. Open Hardware view and switch to iCESugar-Pro -> Board SVG switches away from Go Board, and Tutorials shows Blinky unlocked + Go Board tutorials locked
+            page.click("#btn-pinout")
+            page.wait_for_selector(".pinout-wrap:not([hidden])")
+            assert page.locator("#board-svg").is_visible()
+            assert not page.locator("#generic-board-svg").is_visible()
+
             page.click("#btn-board-picker")
             page.wait_for_selector("#board-modal-backdrop:not([hidden])")
             page.locator("#board-modal-grid .board-card", has_text="iCESugar-Pro").click()
             page.wait_for_function("() => document.querySelector('#board-picker-name')?.textContent.includes('iCESugar-Pro')")
+
+            assert not page.locator("#board-svg").is_visible(), "Go Board SVG remained visible after switching to iCESugar-Pro"
+            assert page.locator("#generic-board-svg").is_visible(), "Target board SVG stayed hidden after switching to iCESugar-Pro"
 
             page.click("#btn-template")
             page.wait_for_selector("#template-modal-backdrop:not([hidden])")

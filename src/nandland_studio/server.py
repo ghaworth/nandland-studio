@@ -33,7 +33,7 @@ from nandland_studio.flasher import (
     program_with_openfpgaloader,
 )
 from nandland_studio.serial_bridge.uart_ws import BAUD_RATES, UartBridge, find_uart_port
-from nandland_studio.toolchain.floorplan import parse_asc_floorplan
+from nandland_studio.toolchain.floorplan import load_build_floorplan
 from nandland_studio.toolchain.schematic import parse_rtl_schematic
 from nandland_studio.toolchain.paths import (
     build_dir,
@@ -555,12 +555,9 @@ def boards() -> dict:
 def floorplan(project: str = "default") -> dict:
     proj = _resolve_project(project)
     bdir = build_dir(proj)
-    asc = bdir / "top.asc"
-    if not asc.is_file():
-        return {"floorplan": None}
-    timing_rpt = bdir / "timing.rpt"
-    timing_text = timing_rpt.read_text(encoding="utf-8", errors="replace") if timing_rpt.is_file() else ""
-    return {"floorplan": parse_asc_floorplan(asc.read_text(encoding="utf-8", errors="replace"), timing_text)}
+    meta = _load_meta(proj)
+    board = get_board(meta.get("board"))
+    return {"floorplan": load_build_floorplan(bdir, family=board.family)}
 
 
 @app.get("/api/schematic")
