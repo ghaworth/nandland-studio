@@ -182,6 +182,19 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
+          body: |
+            ## Install
+
+            Pick the prebuilt package for your OS from **Assets** below *(skip the auto-generated `Source code (zip)` and `Source code (tar.gz)` links at the bottom — they do not include the built app or FPGA toolchain)*:
+
+            - **Windows:** `Nandland-Studio-Setup.exe` (installer) or `Nandland-Studio-Windows-x64.zip` (portable)
+            - **macOS (Apple Silicon):** `Nandland-Studio-macOS-arm64.dmg` (or `Nandland-Studio-macOS-AppleSilicon.zip`)
+            - **Linux (Debian / Ubuntu / Mint / Pop!_OS):** `Nandland-Studio-Linux-x64.deb` (or `Nandland-Studio-Linux-arm64.deb`), then run:
+              ```bash
+              cd ~/Downloads && sudo apt install ./Nandland-Studio-Linux-x64.deb
+              ```
+              *(the `./` is required so `apt` installs the local file)*
+            - **Linux (other distros / portable):** `Nandland-Studio-Linux-x64.tar.gz` (or `Nandland-Studio-Linux-arm64.tar.gz`), extract it, and run `./install.sh`
           files: |
             Nandland-Studio-Setup.exe
             Nandland-Studio-Windows-x64.zip

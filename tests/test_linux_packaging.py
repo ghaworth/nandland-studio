@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import importlib.util
+import subprocess
+import sys
 import tarfile
 from pathlib import Path
 
@@ -64,6 +66,23 @@ def test_build_linux_tarball(tmp_path: Path) -> None:
     assert "Nandland-Studio-Linux-x64/nandland-studio.desktop" in names
     assert "Nandland-Studio-Linux-x64/99-nandland-studio.rules" in names
     assert "Nandland-Studio-Linux-x64/nandland-studio.png" in names
+    assert "Nandland-Studio-Linux-x64/README.txt" in names
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="bash script test runs on POSIX")
+def test_install_sh_detects_source_checkout() -> None:
+    script = ROOT / "installer" / "linux" / "install.sh"
+    res = subprocess.run(
+        ["bash", str(script)],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    assert res.returncode != 0
+    assert "Source code" in res.stderr
+    assert "https://github.com/russell-merrick/nandland-studio/releases/latest" in res.stderr
+    assert "Nandland-Studio-Linux-x64.deb" in res.stderr
+    assert "Nandland-Studio-Linux-x64.tar.gz" in res.stderr
 
 
 def test_clean_subprocess_env_strips_pyinstaller_ld_library_path(monkeypatch: pytest.MonkeyPatch) -> None:

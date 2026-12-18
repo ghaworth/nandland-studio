@@ -63,10 +63,11 @@ def build_deb(bundle_dir: Path, version: str, arch: str, out_dir: Path) -> Path:
         "Section: electronics\n"
         "Priority: optional\n"
         "Homepage: https://nandland.com\n"
-        "Description: Local beginner-friendly IDE for Lattice iCE40 FPGAs\n"
-        " Nandland Studio bundles Yosys, nextpnr-ice40, Project IceStorm, GHDL,\n"
-        " and Icarus Verilog so you can write, simulate, build, and program\n"
-        " Lattice iCE40 FPGA boards from one window.\n"
+        "Description: Local beginner-friendly IDE for open-source FPGAs\n"
+        " Nandland Studio bundles Yosys, nextpnr, Project IceStorm, Project Trellis,\n"
+        " Apicula, GHDL, Icarus Verilog, and openFPGALoader so you can write, simulate,\n"
+        " build, and program Lattice iCE40, Lattice ECP5, and Gowin FPGA boards from\n"
+        " one window.\n"
     )
     (debian_dir / "control").write_text(control, encoding="utf-8", newline="\n")
 
@@ -124,6 +125,19 @@ def build_tarball(bundle_dir: Path, arch: str, out_dir: Path) -> Path:
     shutil.copy2(LINUX_ASSETS / "nandland-studio.desktop", stage / "nandland-studio.desktop")
     shutil.copy2(LINUX_ASSETS / "99-nandland-studio.rules", stage / "99-nandland-studio.rules")
     shutil.copy2(ROOT / "resources" / "icons" / "nandland_studio.png", stage / "nandland-studio.png")
+
+    readme_txt = (
+        "Nandland Studio (Portable Linux Build)\n"
+        "======================================\n\n"
+        "Install for the current user (app menu entry + ~/.local/bin/nandland-studio):\n"
+        "  ./install.sh\n\n"
+        "Or run directly without installing:\n"
+        "  ./NandlandStudio/NandlandStudio\n\n"
+        "To program FPGA boards over USB without root, install the udev rules:\n"
+        "  sudo cp 99-nandland-studio.rules /etc/udev/rules.d/99-nandland-studio.rules\n"
+        "  sudo udevadm control --reload-rules && sudo udevadm trigger\n"
+    )
+    (stage / "README.txt").write_text(readme_txt, encoding="utf-8", newline="\n")
 
     tar_path = out_dir / f"{folder_name}.tar.gz"
     with tarfile.open(tar_path, "w:gz") as tar:

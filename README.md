@@ -6,14 +6,21 @@ Nandland Studio is a free, open-source browser IDE for learning and building wit
 
 ![Nandland Studio showing Verilog code alongside the interactive Go Board view](docs/screenshot.png)
 
+## Guiding Principles
+
+- **Accessible for beginners, powerful for experts.** Simple to start, with real engineering tools when you need them.
+- **Teaches as much as it enables.** Shows you what your code actually builds instead of hiding it behind a black box.
+- **Open source.** Free and open end to end, powered by Yosys, nextpnr, Project IceStorm, Project Trellis, Apicula, GHDL, Icarus Verilog, and openFPGALoader.
+- **Multi-board.** Designed so adding new FPGA boards is straightforward.
+
 ## Getting Started
 
-1. **Download the latest release** from [GitHub Releases](https://github.com/russell-merrick/nandland-studio/releases):
-   - **Windows:** Run **`Nandland-Studio-Setup.exe`**. No admin rights and no Zadig driver swap required — plug in your board and go.
-   - **macOS (Apple Silicon):** Open **`Nandland-Studio-macOS-arm64.dmg`** and drag **Nandland Studio** into Applications. Since the macOS build isn't notarized yet, try opening it once and then allow it under **System Settings → Privacy & Security → Open Anyway** (or run `xattr -cr /Applications/NandlandStudio.app`).
+1. **Download the latest release** from [GitHub Releases](https://github.com/russell-merrick/nandland-studio/releases/latest) *(skip the `Source code (zip)` and `Source code (tar.gz)` links at the bottom of the Releases page — those do not include the built app or FPGA toolchain)*:
+   - **Windows:** Download and run [**`Nandland-Studio-Setup.exe`**](https://github.com/russell-merrick/nandland-studio/releases/latest/download/Nandland-Studio-Setup.exe). No admin rights and no Zadig driver swap required — plug in your board and go.
+   - **macOS (Apple Silicon):** Download and open [**`Nandland-Studio-macOS-arm64.dmg`**](https://github.com/russell-merrick/nandland-studio/releases/latest/download/Nandland-Studio-macOS-arm64.dmg) and drag **Nandland Studio** into Applications. Since the macOS build isn't notarized yet, try opening it once and then allow it under **System Settings → Privacy & Security → Open Anyway** (or run `xattr -cr /Applications/NandlandStudio.app`).
    - **Linux (x64 and arm64):**
-     - **Debian / Ubuntu / Mint / Pop!_OS:** Download **`Nandland-Studio-Linux-x64.deb`** (or **`arm64.deb`** for Raspberry Pi / ARM Linux) and run `sudo apt install ./Nandland-Studio-Linux-*.deb` (or double-click it). Includes the app menu entry and USB udev rules so your board works out of the box.
-     - **Other distros / portable:** Download **`Nandland-Studio-Linux-x64.tar.gz`** (or **`arm64.tar.gz`**), extract it, and run `./install.sh` (or launch `./NandlandStudio/NandlandStudio` directly).
+     - **Debian / Ubuntu / Mint / Pop!_OS:** Download [**`Nandland-Studio-Linux-x64.deb`**](https://github.com/russell-merrick/nandland-studio/releases/latest/download/Nandland-Studio-Linux-x64.deb) (or [**`Nandland-Studio-Linux-arm64.deb`**](https://github.com/russell-merrick/nandland-studio/releases/latest/download/Nandland-Studio-Linux-arm64.deb) for Raspberry Pi / ARM Linux) and install it with `cd ~/Downloads && sudo apt install ./Nandland-Studio-Linux-x64.deb` (or double-click it). The `./` is required so `apt` installs the local file instead of searching remote repositories. Includes the app menu entry and USB udev rules so your board works out of the box.
+     - **Other distros / portable:** Download [**`Nandland-Studio-Linux-x64.tar.gz`**](https://github.com/russell-merrick/nandland-studio/releases/latest/download/Nandland-Studio-Linux-x64.tar.gz) (or [**`Nandland-Studio-Linux-arm64.tar.gz`**](https://github.com/russell-merrick/nandland-studio/releases/latest/download/Nandland-Studio-Linux-arm64.tar.gz)), extract it, and run `./install.sh` (or launch `./NandlandStudio/NandlandStudio` directly).
      - *Note for Linux arm64:* Upstream `oss-cad-suite` does not ship a prebuilt `ghdl` binary for ARM64 yet, so Verilog and SystemVerilog work out of the box; install `ghdl` from your distro package manager if you want VHDL on ARM64.
 2. **Pick a project.** Open **Tutorials…** in the left sidebar to load one of 10 guided Verilog and VHDL projects, or create your own file.
 3. **Simulate, Build, and Program.** Click **Simulate** to check your testbench waveforms, **Build** to synthesize and inspect the hardware views, and **Program** to flash your board over USB.
@@ -47,19 +54,6 @@ Nandland Studio ships with 10 boards across three open-source FPGA families (**L
 | Sipeed Tang Nano 20K | Gowin | GW2AR-LV18QN88C8/I7 | 27 MHz | 20,736 |
 
 *The 10 guided tutorials are written for the Go Board's built-in switches, LEDs, 7-segment displays, and VGA port. All other boards include a ready-to-build Blinky starter.*
-
-## Privacy & Telemetry
-
-Nandland Studio sends lightweight, anonymous usage counts (app launch, board selected, build/simulate/flash outcomes, tutorial opened, OS/architecture, and app version) using a random local install UUID so I can see which boards and platforms people actually use. It never sends your HDL source code, filenames, project names, or personal information.
-
-You can turn this off at any time in **Settings → Anonymous usage stats**, or by setting `DO_NOT_TRACK=1` or `NANDLAND_STUDIO_NO_TELEMETRY=1` in your environment.
-
-## Guiding Principles
-
-- **Accessible for beginners, powerful for experts.** Simple to start, with real engineering tools when you need them.
-- **Teaches as much as it enables.** Shows you what your code actually builds instead of hiding it behind a black box.
-- **Open source.** Free and open end to end, powered by Yosys, nextpnr, Project IceStorm, Project Trellis, Apicula, GHDL, Icarus Verilog, and openFPGALoader.
-- **Multi-board.** Designed so adding new FPGA boards is straightforward.
 
 ## Learn More
 
