@@ -38,7 +38,7 @@ Your projects are saved in `Documents/NandlandStudio` (`~/.local/share/nandland-
 
 ## Supported Boards
 
-Nandland Studio ships with 10 boards across three open-source FPGA families (**Lattice iCE40**, **Lattice ECP5**, and **Gowin**):
+Nandland Studio ships with 12 boards across three open-source FPGA families (**Lattice iCE40**, **Lattice ECP5**, and **Gowin**):
 
 | Board | Family | Chip | Clock | LUTs |
 |---|---|---|---|---|
@@ -49,6 +49,8 @@ Nandland Studio ships with 10 boards across three open-source FPGA families (**L
 | Alchitry Cu | Lattice iCE40 | iCE40HX8K-CB132 | 100 MHz | 7,680 |
 | MuseLab iCESugar-Pro | Lattice ECP5 | LFE5U-25F-6BG256C | 25 MHz | 24,288 |
 | Radiona ULX3S (85F) | Lattice ECP5 | LFE5U-85F-6BG381C | 25 MHz | 83,640 |
+| Radiona ULX3S (12F) | Lattice ECP5 | LFE5U-12F-6BG381C | 25 MHz | 12K |
+| Radiona ULX3S (45F) | Lattice ECP5 | LFE5U-45F-6BG381C | 25 MHz | 43,848 |
 | GsD OrangeCrab r0.2 | Lattice ECP5 | LFE5U-25F-8MG285C | 48 MHz | 24,288 |
 | Sipeed Tang Nano 9K | Gowin | GW1NR-LV9QN88PC6/I5 | 27 MHz | 8,640 |
 | Sipeed Tang Nano 20K | Gowin | GW2AR-LV18QN88C8/I7 | 27 MHz | 20,736 |

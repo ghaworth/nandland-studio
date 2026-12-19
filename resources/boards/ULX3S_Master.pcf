@@ -1,4 +1,5 @@
-# Radiona ULX3S (Lattice ECP5 LFE5U-85F-6BG381C) Master Pinout
+# Radiona ULX3S (Lattice ECP5 LFE5U-12F/45F/85F-6BG381C) Master Pinout
+# Shared by all three variants: same PCB, and every pin below is bonded out in CABGA381 on each die.
 
 # Master Clock (25 MHz)
 set_io i_Clk G2

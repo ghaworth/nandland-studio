@@ -456,6 +456,102 @@ BOARDS: dict[str, BoardProfile] = {
             ],
         },
     ),
+    "ulx3s_12f": BoardProfile(
+        id="ulx3s_12f",
+        name="Radiona ULX3S (12F)",
+        short_name="ULX3S 12F",
+        brand_mark="UL",
+        family="ecp5",
+        device="12k",
+        part_number="LFE5U-12F-6BG381C",
+        package="CABGA381",
+        package_type="BGA",
+        package_pins=381,
+        clock_port="i_Clk",
+        clock_pin="G2",
+        clock_mhz=25.0,
+        has_pll=True,
+        # Lattice rates the 12F at 12K LUTs. nextpnr's --12k reuses the 25F die
+        # model and would place up to 24,288, so budget to the rated figure.
+        lut4_max=12000,
+        dff_max=12000,
+        bram_max=32,
+        io_max=197,
+        pcf_relpath="boards/ULX3S_Master.pcf",
+        board_svg="ulx3s",
+        speed_grade="6",
+        pullup_prefixes=("i_switch_", "i_uart_rx"),
+        uart_info="8N1 · FT231X USB-UART",
+        flash_info="openFPGALoader (FT231X)",
+        flash_driver="openfpgaloader",
+        openfpgaloader_board="ulx3s",
+        badge="ECP5 · 12K",
+        tagline="Entry-level open-hardware ECP5-12F board with 8 LEDs, 6 buttons, and HDMI",
+        description="Open-hardware Lattice ECP5-12F board with 12K LUTs, 8 LEDs, 6 pushbuttons, 32 MB SDRAM, GPDI video, audio, and ESP32.",
+        features=(
+            "12K LUTs, 32 EBR RAM blocks, and 2 PLLs",
+            "8 LEDs, 6 pushbuttons, 25 MHz clock, and FT231X UART",
+            "Flashes directly over USB via openFPGALoader",
+        ),
+        sim_widgets={
+            "leds": [
+                {"port": f"o_LED_{i}", "active_low": False}
+                for i in range(1, 9)
+            ],
+            "segments": [],
+            "switches": [
+                {"port": f"i_Switch_{i}", "active_low": False}
+                for i in range(1, 7)
+            ],
+        },
+    ),
+    "ulx3s_45f": BoardProfile(
+        id="ulx3s_45f",
+        name="Radiona ULX3S (45F)",
+        short_name="ULX3S 45F",
+        brand_mark="UL",
+        family="ecp5",
+        device="45k",
+        part_number="LFE5U-45F-6BG381C",
+        package="CABGA381",
+        package_type="BGA",
+        package_pins=381,
+        clock_port="i_Clk",
+        clock_pin="G2",
+        clock_mhz=25.0,
+        has_pll=True,
+        lut4_max=43848,
+        dff_max=43848,
+        bram_max=108,
+        io_max=203,
+        pcf_relpath="boards/ULX3S_Master.pcf",
+        board_svg="ulx3s",
+        speed_grade="6",
+        pullup_prefixes=("i_switch_", "i_uart_rx"),
+        uart_info="8N1 · FT231X USB-UART",
+        flash_info="openFPGALoader (FT231X)",
+        flash_driver="openfpgaloader",
+        openfpgaloader_board="ulx3s",
+        badge="ECP5 · 45K",
+        tagline="Mid-range open-hardware ECP5-45F board with 8 LEDs, 6 buttons, and HDMI",
+        description="Open-hardware Lattice ECP5-45F board with 43,848 LUTs, 8 LEDs, 6 pushbuttons, 32 MB SDRAM, GPDI video, audio, and ESP32.",
+        features=(
+            "43,848 LUTs, 108 EBR RAM blocks, and 4 PLLs",
+            "8 LEDs, 6 pushbuttons, 25 MHz clock, and FT231X UART",
+            "Flashes directly over USB via openFPGALoader",
+        ),
+        sim_widgets={
+            "leds": [
+                {"port": f"o_LED_{i}", "active_low": False}
+                for i in range(1, 9)
+            ],
+            "segments": [],
+            "switches": [
+                {"port": f"i_Switch_{i}", "active_low": False}
+                for i in range(1, 7)
+            ],
+        },
+    ),
     "orangecrab": BoardProfile(
         id="orangecrab",
         name="GsD OrangeCrab r0.2",

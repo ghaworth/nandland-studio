@@ -71,6 +71,39 @@ def test_board_registry_exposes_all_supported_boards():
         get_board("nonexistent_fpga")
 
 
+def test_board_registry_keys_match_profile_ids():
+    from nandland_studio.boards.registry import BOARDS
+
+    for key, profile in BOARDS.items():
+        assert key == profile.id
+        assert key == key.lower()
+
+
+def test_ulx3s_variants_share_the_board_but_target_their_own_die():
+    from nandland_studio.toolchain.floorplan import parse_ecp5_config_floorplan
+
+    base = get_board("ulx3s")
+    expected = {
+        # id: (nextpnr device, part number, LUT4, EBR, user I/O in CABGA381, floorplan cols/rows)
+        "ulx3s": ("85k", "LFE5U-85F-6BG381C", 83640, 208, 205, (127, 96)),
+        "ulx3s_12f": ("12k", "LFE5U-12F-6BG381C", 12000, 32, 197, (73, 51)),
+        "ulx3s_45f": ("45k", "LFE5U-45F-6BG381C", 43848, 108, 203, (91, 72)),
+    }
+    for bid, (device, part, luts, ebr, io, grid) in expected.items():
+        b = get_board(bid)
+        assert (b.family, b.device, b.part_number, b.package) == ("ecp5", device, part, "CABGA381")
+        assert (b.lut4_max, b.dff_max, b.bram_max, b.io_max) == (luts, luts, ebr, io)
+        # Same PCB: pinout, clock, board graphic and programmer are shared with the 85F.
+        assert b.pcf_relpath == base.pcf_relpath
+        assert (b.clock_pin, b.clock_mhz) == (base.clock_pin, base.clock_mhz)
+        assert b.board_svg == base.board_svg
+        assert b.openfpgaloader_board == "ulx3s"
+        # nextpnr writes ".device LFE5U-<n>F" into the textcfg; the floorplan sizes the die from it.
+        die = part.rsplit("-", 1)[0]
+        floorplan = parse_ecp5_config_floorplan(f".device {die}\n.tile R1C1:PLC2\narc: A B\n")
+        assert (floorplan["cols"], floorplan["rows"]) == grid
+
+
 def test_pll_guard_respects_board_capability():
     src = [("top.v", "module top(input i_Clk); SB_PLL40_CORE pll(.REFERENCECLK(i_Clk)); endmodule\n")]
     with pytest.raises(PllNotSupported):
@@ -352,6 +385,8 @@ def test_multifamily_boards_constraints_and_stats():
         "alchitry_cu": ("ice40", "top.bin"),
         "icesugar_pro": ("ecp5", "top.bit"),
         "ulx3s": ("ecp5", "top.bit"),
+        "ulx3s_12f": ("ecp5", "top.bit"),
+        "ulx3s_45f": ("ecp5", "top.bit"),
         "orangecrab": ("ecp5", "top.bit"),
         "tang_nano_9k": ("gowin", "top.fs"),
         "tang_nano_20k": ("gowin", "top.fs"),
